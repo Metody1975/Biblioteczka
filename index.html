@@ -136,8 +136,8 @@
   </div>
 </div>
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com";
-  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCX04zgehIQr9-c1RBd8Xs0LacDLxGFDoo",
@@ -208,6 +208,70 @@
     { id: "gm-km-10", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 10: Żebrząc o śmierć (Begging to Die)", year: 2020, status: "unread", format: "Papier", lentTo: "" },
     { id: "gm-km-11", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 11: Do ostatniej kropli krwi (The Last Drop of Blood)", year: 2021, status: "unread", format: "Papier", lentTo: "" },
     { id: "gm-km-12", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 12: Nawet diabeł go nie chce (Pay Back The Devil)", year: 2025, status: "unread", format: "Papier", lentTo: "" },
+        { id: "gm-h-1", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Dżinn (The Djinn)", year: 1977, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-2", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Sfinks (The Sphinx)", year: 1978, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-3", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Kostnica (Charnel House)", year: 1978, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-4", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Demony Normandii (The Devils of D-Day)", year: 1978, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-5", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Diabelski kandydat (The Hell Candidate)", year: 1981, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-6", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Dziedzictwo (The Heirloom)", year: 1981, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-7", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Studnie piekieł (The Wells of Hell)", year: 1981, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-8", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Tengu", year: 1983, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-9", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Wyklęty (The Pariah)", year: 1983, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-10", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Wizerunek zła (Family Portrait)", year: 1985, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-11", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Trans śmierci (Death Trance)", year: 1986, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-12", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Zwierciadło piekieł (Mirror)", year: 1988, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-13", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Rytuał (Ritual)", year: 1988, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-14", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Zaklęci (Walkers)", year: 1989, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-15", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Czarny anioł (Black Angel)", year: 1991, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-16", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Podpalacze ludzi (The Hymn)", year: 1991, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-17", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Drapieżcy (Prey)", year: 1992, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-18", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Bezsenni (The Sleepless)", year: 1993, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-19", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Ciało i krew (Flesh & Blood)", year: 1994, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-20", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Zjawa (Spirit)", year: 1995, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-21", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Walhalla (The House That Jack Built)", year: 1995, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-22", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Dziecko ciemności (The Chosen Child)", year: 1996, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-23", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Dom szkieletów aka Dom kości (House of Bones)", year: 1998, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-24", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Strażnicy piekła (The Doorkeepers)", year: 2001, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-25", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Szatańskie włosy (Hair Raiser)", year: 2001, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-26", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Bonnie Winter aka Trauma", year: 2001, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-27", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Anioł Jessiki (Jessica’s Angel)", year: 2001, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-28", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Koszmar aka Niemy strach (Unspeakable)", year: 2002, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-29", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Szary diabeł (The Devil in Gray)", year: 2004, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-30", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Pogromca wampirów aka Potomek (Descendant)", year: 2006, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-31", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Wendigo (Edgewise)", year: 2006, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-32", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Piąta czarownica (The 5th Witch)", year: 2008, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-33", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Muzyka z zaświatów (Ghost Music)", year: 2009, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-34", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Duch ognia (Fire Spirit)", year: 2010, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-35", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Panika (Panic)", year: 2013, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-36", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Śpiączka (Community)", year: 2014, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-37", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Dom stu szeptów (The House of a Hundred Whispers)", year: 2021, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-38", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Noc skorpiona (The Soul Stealer)", year: 2022, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-39", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Szpital Filomeny (The House at Phantom Park)", year: 2023, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-40", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Gloria (The Dark Days of Christmas)", year: 2023, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-h-41", author: "Graham Masterton", series: "Samodzielne – Horror", title: "Otchłań", year: 2026, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-1", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Błyskawica (Fireflash 5)", year: 1977, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-2", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Zaraza aka Plaga (Plague)", year: 1977, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-3", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Krzywa Sweetmana (The Sweetman Curve)", year: 1979, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-4", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Fobia (Phobia)", year: 1980, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-5", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Głód (Famine)", year: 1981, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-6", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Ikon", year: 1983, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-7", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Kondor (Condor)", year: 1984, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-8", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Ofiara (Sacrifice)", year: 1985, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-9", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Geniusz (Genius)", year: 1996, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-10", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Święty terror aka Sekta (Holy Terror)", year: 2003, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-11", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Wybuch aka Niewinna krew (Outrage)", year: 2004, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-12", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Aniołowie chaosu (Chaos Theory)", year: 2007, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-t-13", author: "Graham Masterton", series: "Samodzielne – Thriller", title: "Susza (Drought)", year: 2014, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-1", author: "Graham Masterton", series: "Opowiadania", title: "Dwa tygodnie strachu (Fortnight of Fear)", year: 1994, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-2", author: "Graham Masterton", series: "Opowiadania", title: "Czternaście obliczy strachu (Flights of Fear)", year: 1995, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-3", author: "Graham Masterton", series: "Opowiadania", title: "Uciec przed koszmarem (Faces of Fear)", year: 1996, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-4", author: "Graham Masterton", series: "Opowiadania", title: "Świat Mastertona (Manitou Man)", year: 1998, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-5", author: "Graham Masterton", series: "Opowiadania", title: "Okruchy strachu (Feelings of Fear)", year: 2000, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-6", author: "Graham Masterton", series: "Opowiadania", title: "Festiwal strachu (Festival of Fear)", year: 2005, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-7", author: "Graham Masterton", series: "Opowiadania", title: "Dni śmiertelnego strachu (Days of Utter Dread)", year: 2021, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-o-8", author: "Graham Masterton", series: "Opowiadania", title: "Ukryty w mroku (Resonant Evil)", year: 2024, status: "unread", format: "Papier", lentTo: "" }
+];
+
   const STORAGE_KEY = "moja_biblioteczka_v1";
   let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_BOOKS;
   let currentAuthor = "ALL";
