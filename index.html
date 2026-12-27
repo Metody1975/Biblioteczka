@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Moja Biblioteczka</title>
+  <style>
+    :root { --bg: #121212; --card: #1e1e1e; --text: #f1f1f1; --muted: #9e9e9e; --accent: #bb86fc; --green: #2e7d32; --green-bg: rgba(46, 125, 50, 0.22); --red: #c62828; --red-bg: rgba(198, 40, 40, 0.22); --yellow: #f9a825; --yellow-bg: rgba(249, 168, 37, 0.22); --blue: #0288d1; --border: #2f2f2f; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(18, 18, 18, 0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 14px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .sync-badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 12px; background: #2c2c2c; color: var(--muted); }
+    .sync-badge.online { background: var(--green-bg); color: #81c784; }
+    .controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    select, input[type="text"], input[type="number"] { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.95rem; outline: none; }
+    select:focus, input:focus { border-color: var(--accent); }
+    #author-select { flex: 1; font-weight: 600; }
+    #search-input { flex: 1.2; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 0.82rem; white-space: nowrap; cursor: pointer; }
+    .filter-btn.active { background: var(--accent); color: #000; font-weight: 600; border-color: var(--accent); }
+    .stats-bar { margin: 12px 14px; padding: 12px; background: var(--card); border-radius: 12px; border: 1px solid var(--border); }
+    .stats-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
+    .progress-track { height: 8px; background: #2c2c2c; border-radius: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #4caf50; width: 0%; transition: width 0.3s ease; }
+    .series-group { margin: 14px; }
+    .series-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #1a1a1a; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; user-select: none; }
+    .series-title { font-weight: 700; font-size: 0.98rem; color: var(--accent); }
+    .series-count { font-size: 0.8rem; color: var(--muted); background: #262626; padding: 2px 8px; border-radius: 10px; }
+    .book-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .book-list.collapsed { display: none; }
+    .book-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; border-left: 5px solid var(--red); }
+    .book-card.status-read { border-left-color: var(--green); }
+    .book-card.status-unread { border-left-color: var(--red); }
+    .book-card.status-buy { border-left-color: var(--yellow); }
+    .book-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .book-title { font-size: 1rem; font-weight: 600; line-height: 1.3; }
+    .book-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .book-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill-btn { border: 1px solid var(--border); background: #252525; color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+    .pill-btn.read { background: var(--green-bg); border-color: var(--green); color: #a5d6a7; }
+    .pill-btn.unread { background: var(--red-bg); border-color: var(--red); color: #ef9a9a; }
+    .pill-btn.buy { background: var(--yellow-bg); border-color: var(--yellow); color: #ffe082; }
+    .pill-btn.lent { background: rgba(2, 136, 209, 0.25); border-color: var(--blue); color: #81d4fa; }
+    .pill-btn.desc { margin-left: auto; background: #2c243b; border-color: #4a3b63; color: #d1c4e9; }
+    .fab { position: fixed; right: 18px; bottom: 20px; z-index: 30; background: var(--accent); color: #000; border: none; width: 56px; height: 56px; border-radius: 50%; font-size: 28px; font-weight: bold; box-shadow: 0 4px 14px rgba(0,0,0,0.6); cursor: pointer; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 50; display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #1c1c1c; width: 100%; max-width: 500px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 4px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 0.82rem; color: var(--muted); }
+    .modal-btns { display: flex; gap: 10px; margin-top: 8px; }
+    .btn-primary { flex: 1; background: var(--accent); color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .btn-secondary { flex: 1; background: #2c2c2c; color: var(--text); border: none; padding: 12px; border-radius: 10px; font-size: 1rem; cursor: pointer; }
+    .btn-danger { background: var(--red-bg); color: #ef9a9a; border: 1px solid var(--red); padding: 10px; border-radius: 10px; font-size: 0.9rem; cursor: pointer; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top-bar">
+    <h1>📚 Moja Biblioteczka</h1>
+    <span id="sync-status" class="sync-badge">Łączenie...</span>
+  </div>
+  <div class="controls">
+    <select id="author-select"></select>
+    <input type="text" id="search-input" placeholder="Szukaj tytułu...">
+  </div>
+  <div class="filters" id="filter-bar">
+    <button class="filter-btn active" data-filter="all">Wszystkie</button>
+    <button class="filter-btn" data-filter="read">🟢 Przeczytane</button>
+    <button class="filter-btn" data-filter="unread">🔴 Do przeczytania</button>
+    <button class="filter-btn" data-filter="buy">🟡 Do kupienia</button>
+    <button class="filter-btn" data-filter="lent">🤝 Pożyczone</button>
+  </div>
+</header>
+<div class="stats-bar">
+  <div class="stats-row">
+    <span id="stats-label">Przeczytane: 0 / 0</span>
+    <span id="stats-percent">0%</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+</div>
+<main id="books-container"></main>
+<button class="fab" id="open-add-modal" title="Dodaj książkę">+</button>
+<div class="modal-backdrop" id="book-modal">
+  <div class="modal">
+    <h2 id="modal-title">Dodaj nową książkę</h2>
+    <input type="hidden" id="edit-id">
+    <div class="form-group">
+      <label>Autor (wybierz z listy lub wpisz nowego)</label>
+      <input type="text" id="field-author" list="authors-datalist" placeholder="np. Stephen King">
+      <datalist id="authors-datalist"></datalist>
+    </div>
+    <div class="form-group">
+      <label>Seria / Cykl (lub kategoria np. Samodzielne)</label>
+      <input type="text" id="field-series" list="series-datalist" placeholder="np. Mroczna Wieża">
+      <datalist id="series-datalist"></datalist>
+    </div>
+    <div class="form-group">
+      <label>Tytuł książki</label>
+      <input type="text" id="field-title" placeholder="np. Tom 1: Roland">
+    </div>
+    <div class="form-group">
+      <label>Rok wydania</label>
+      <input type="number" id="field-year" placeholder="np. 1982">
+    </div>
+    <div class="form-group">
+      <label>Status</label>
+      <select id="field-status">
+        <option value="unread">🔴 Mam – Do przeczytania</option>
+        <option value="read">🟢 Mam – Przeczytana</option>
+        <option value="buy">🟡 Chcę kupić (Brak na półce)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Format</label>
+      <select id="field-format">
+        <option value="Papier">📖 Papier</option>
+        <option value="E-book">📱 E-book</option>
+        <option value="Audiobook">🎧 Audiobook</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Pożyczona dla kogo?</label>
+      <input type="text" id="field-lent" placeholder="np. Marek z pracy">
+    </div>
+    <div class="modal-btns">
+      <button class="btn-secondary" id="close-modal">Anuluj</button>
+      <button class="btn-primary" id="save-book">Zapisz</button>
+    </div>
+    <button class="btn-danger" id="delete-book" style="display:none;">🗑️ Usuń tę książkę</button>
+  </div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCX04zgehIQr9-c1RBd8Xs0LacDLxGFDoo",
+    authDomain: "https://www.firebaseapp.com",
+    projectId: "terminal-radomsko",
+    storageBucket: "terminal-radomsko.firebasestorage.app",
+    messagingSenderId: "173805579338",
+    appId: "1:173805579338:web:42a9c1ef00b9464ddcab3"
+  };
+
+  const INITIAL_BOOKS = [
+    { id: "tg-ri-1", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 1: Chirurg (The Surgeon)", year: 2001, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-2", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 2: Skalpel (The Apprentice)", year: 2002, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-3", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 3: Grzesznik (The Sinner)", year: 2003, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-4", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 4: Sobowtór (Body Double)", year: 2004, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-5", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 5: Autopsja (Vanish)", year: 2005, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-6", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 6: Klub Mefista (The Mephisto Club)", year: 2006, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-7", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 7: Mumia (The Keepsake)", year: 2008, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-8", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 8: Dolina umarłych (Ice Cold)", year: 2010, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-9", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 9: Milcząca dziewczyna (The Silent Girl)", year: 2011, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-10", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 10: Ostatni, który umrze (Last to Die)", year: 2012, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-11", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 11: Umrzeć po raz drugi (Die Again)", year: 2014, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-12", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 12: Sekret, którego nie zdradzę (I Know a Secret)", year: 2017, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-ri-13", author: "Tess Gerritsen", series: "Jane Rizzoli i Maura Isles", title: "Tom 13: Wysłuchaj mnie (Listen to Me)", year: 2022, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-km-1", author: "Tess Gerritsen", series: "Klub Martini", title: "Tom 1: Wybrzeże szpiegów (The Spy Coast)", year: 2024, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-km-2", author: "Tess Gerritsen", series: "Klub Martini", title: "Tom 2: Lato tajemnic (The Summer Guests)", year: 2025, status: "read", format: "Papier", lentTo: "" },
+    { id: "tg-km-3", author: "Tess Gerritsen", series: "Klub Martini", title: "Tom 3: Cienie przeszłości (The Shadow Friends)", year: 2026, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-man-1", author: "Graham Masterton", series: "Manitou", title: "Tom 1: Manitou (The Manitou)", year: 1975, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-man-2", author: "Graham Masterton", series: "Manitou", title: "Tom 2: Zemsta Manitou (Revenge of the Manitou)", year: 1979, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-man-3", author: "Graham Masterton", series: "Manitou", title: "Tom 3: Duch zagłady (Burial)", year: 1991, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-man-4", author: "Graham Masterton", series: "Manitou", title: "Tom 4: Krew Manitou (Manitou Blood)", year: 2005, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-man-5", author: "Graham Masterton", series: "Manitou", title: "Tom 5: Armagedon (Manitou Armageddon)", year: 2009, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-man-6", author: "Graham Masterton", series: "Manitou", title: "Tom 6: Infekcja (Infection)", year: 2014, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-wn-1", author: "Graham Masterton", series: "Wojownicy nocy", title: "Tom 1: Wojownicy nocy (Night Warriors)", year: 1986, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-wn-2", author: "Graham Masterton", series: "Wojownicy nocy", title: "Tom 2: Śmiertelne sny (Death Dream)", year: 1988, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-wn-3", author: "Graham Masterton", series: "Wojownicy nocy", title: "Tom 3: Nocna plaga (Night Plague)", year: 1991, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-wn-4", author: "Graham Masterton", series: "Wojownicy nocy", title: "Tom 4: Powrót wojowników nocy (Night Wars)", year: 2006, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-wn-5", author: "Graham Masterton", series: "Wojownicy nocy", title: "Tom 5: Dziewiąty koszmar (The Ninth Nightmare)", year: 2011, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-1", author: "Graham Masterton", series: "Rook", title: "Tom 1: Rook", year: 1997, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-2", author: "Graham Masterton", series: "Rook", title: "Tom 2: Kły i pazury (Tooth and Claw)", year: 1997, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-3", author: "Graham Masterton", series: "Rook", title: "Tom 3: Strach (The Terror)", year: 1998, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-4", author: "Graham Masterton", series: "Rook", title: "Tom 4: Demon zimna (Snowman)", year: 1999, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-5", author: "Graham Masterton", series: "Rook", title: "Tom 5: Syrena (Swimmer)", year: 2001, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-6", author: "Graham Masterton", series: "Rook", title: "Tom 6: Ciemnia (Darkroom)", year: 2004, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-7", author: "Graham Masterton", series: "Rook", title: "Tom 7: Złodziej dusz (Demon’s Door)", year: 2010, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-rk-8", author: "Graham Masterton", series: "Rook", title: "Tom 8: Ogród zła (Garden of Evil)", year: 2013, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-ss-1", author: "Graham Masterton", series: "Sissy Sawyer", title: "Tom 1: Zła przepowiednia (Ill Fortune)", year: 2005, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-ss-2", author: "Graham Masterton", series: "Sissy Sawyer", title: "Tom 2: Czerwona maska (Red Mask)", year: 2007, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-ss-3", author: "Graham Masterton", series: "Sissy Sawyer", title: "Tom 3: Czerwony hotel (The Red Hotel)", year: 2012, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-nu-1", author: "Graham Masterton", series: "Nathan Underhill", title: "Tom 1: Bazyliszek (Basilisk)", year: 2009, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-nu-2", author: "Graham Masterton", series: "Nathan Underhill", title: "Tom 2: Noc gargulców (Petrified)", year: 2011, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-bs-1", author: "Graham Masterton", series: "Beatrice Scarlet", title: "Tom 1: Szkarłatna wdowa (Scarlet Widow)", year: 2015, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-bs-2", author: "Graham Masterton", series: "Beatrice Scarlet", title: "Tom 2: Sabat czarownic (The Coven)", year: 2017, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-jp-1", author: "Graham Masterton", series: "Jerry Pardoe i Dżamilla Patel", title: "Tom 1: Wirus (Ghost Virus)", year: 2018, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-jp-2", author: "Graham Masterton", series: "Jerry Pardoe i Dżamilla Patel", title: "Tom 2: Dzieci zapomniane przez Boga", year: 2021, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-jp-3", author: "Graham Masterton", series: "Jerry Pardoe i Dżamilla Patel", title: "Tom 3: Ludzie cienia (The Shadow People)", year: 2021, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-jp-4", author: "Graham Masterton", series: "Jerry Pardoe i Dżamilla Patel", title: "Tom 4: Wybryk natury", year: 2023, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-jp-5", author: "Graham Masterton", series: "Jerry Pardoe i Dżamilla Patel", title: "Tom 5: Dom much (House of Flies)", year: 2025, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-1", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 1: Katie Maguire aka Białe kości (White Bones)", year: 2002, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-2", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 2: Upadłe anioły (Broken Angels)", year: 2012, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-3", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 3: Czerwone światło hańby (Red Light)", year: 2015, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-4", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 4: Uznani za zmarłych (Taken for Dead)", year: 2016, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-5", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 5: Siostry krwi (Blood Sisters)", year: 2016, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-6", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 6: Pogrzebani (Buried)", year: 2017, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-7", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 7: Martwi za życia (Living Death)", year: 2018, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-8", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 8: Tańczące martwe dziewczynki (Dead Girls Dancing)", year: 2018, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-9", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 9: Świst umarłych (Dead Men Whistling)", year: 2020, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-10", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 10: Żebrząc o śmierć (Begging to Die)", year: 2020, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-11", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 11: Do ostatniej kropli krwi (The Last Drop of Blood)", year: 2021, status: "unread", format: "Papier", lentTo: "" },
+    { id: "gm-km-12", author: "Graham Masterton", series: "Katie Maguire", title: "Tom 12: Nawet diabeł go nie chce (Pay Back The Devil)", year: 2025, status: "unread", format: "Papier", lentTo: "" },
+  const STORAGE_KEY = "moja_biblioteczka_v1";
+  let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || INITIAL_BOOKS;
+  let currentAuthor = "ALL";
+  let currentFilter = "all";
+  let searchQuery = "";
+  let collapsedSeries = new Set();
+  let db = null;
+  let docRef = null;
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    docRef = doc(db, "terminale", "biblioteczka");
+    const badge = document.getElementById("sync-status");
+
+    onSnapshot(docRef, (snap) => {
+      badge.textContent = "☁️ Firebase połączony";
+      badge.classList.add("online");
+      if (snap.exists() && Array.isArray(snap.data().books)) {
+        books = snap.data().books;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        render();
+      } else {
+        saveData();
+      }
+    }, (error) => {
+      console.error("Błąd połączenia z Firestore:", error);
+      badge.textContent = "⚠️ Tylko pamięć lokalna";
+    });
+  } catch (e) {
+    console.error("Błąd inicjalizacji Firebase:", e);
+  }
+
+  async function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    if (docRef) {
+      try {
+        await setDoc(docRef, { books, updatedAt: new Date().toISOString() });
+      } catch (e) {
+        console.error("Błąd zapisu w chmurze:", e);
+      }
+    }
+    render();
+  }
+
+  function render() {
+    updateAuthorSelect();
+    updateDatalists();
+
+    const container = document.getElementById("books-container");
+    container.innerHTML = "";
+
+    const filtered = books.filter(b => {
+      if (currentAuthor !== "ALL" && b.author !== currentAuthor) return false;
+      if (currentFilter === "read" && b.status !== "read") return false;
+      if (currentFilter === "unread" && b.status !== "unread") return false;
+      if (currentFilter === "buy" && b.status !== "buy") return false;
+      if (currentFilter === "lent" && (!b.lentTo || b.lentTo.trim() === "")) return false;
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${b.title} ${b.series} ${b.author} ${b.lentTo || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const authorBooks = currentAuthor === "ALL" ? books : books.filter(b => b.author === currentAuthor);
+    const readCount = authorBooks.filter(b => b.status === "read").length;
+    const totalCount = authorBooks.length;
+    const pct = totalCount ? Math.round((readCount / totalCount) * 100) : 0;
+
+    document.getElementById("stats-label").textContent = `Przeczytane: ${readCount} / ${totalCount}`;
+    document.getElementById("stats-percent").textContent = `${pct}%`;
+    document.getElementById("progress-fill").style.width = `${pct}%`;
+
+    const groups = {};
+    filtered.forEach(b => {
+      const groupKey = currentAuthor === "ALL" ? `${b.author} — ${b.series}` : b.series;
+      if (!groups[groupKey]) groups[groupKey] = [];
+      groups[groupKey].push(b);
+    });
+
+    if (Object.keys(groups).length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:var(--muted); margin-top:40px;">Brak książek spełniających kryteria.</p>`;
+      return;
+    }
+
+    for (const [groupName, items] of Object.entries(groups)) {
+      const groupRead = items.filter(i => i.status === "read").length;
+      const isCollapsed = collapsedSeries.has(groupName);
+
+      const section = document.createElement("section");
+      section.className = "series-group";
+
+      const header = document.createElement("div");
+      header.className = "series-header";
+      header.innerHTML = `<span class="series-title">${isCollapsed ? "▶" : "▼"} ${groupName}</span> <span class="series-count">${groupRead}/${items.length}</span>`;
+      header.onclick = () => {
+        if (collapsedSeries.has(groupName)) collapsedSeries.delete(groupName);
+        else collapsedSeries.add(groupName);
+        render();
+      };
+
+      const list = document.createElement("div");
+      list.className = `book-list ${isCollapsed ? "collapsed" : ""}`;
+      items.forEach(book => {
+        const card = document.createElement("div");
+        card.className = `book-card status-${book.status}`;
+
+        const cleanTitle = book.title.replace(/^Tom\s*\d+:\s*/i, "").replace(/\(.*?\)/g, "").trim();
+        const searchUrl = "https://lubimyczytac.pl" + "/szukaj/ksiazki?phrase=" + encodeURIComponent(book.author + " " + cleanTitle);
+
+        const statusLabels = {
+          read: "🟢 Przeczytana",
+          unread: "🔴 Do przeczytania",
+          buy: "🟡 Do kupienia"
+        };
+
+        card.innerHTML = `
+          <div class="book-top">
+            <div>
+              <div class="book-title">${book.title}</div>
+              <div class="book-meta">${book.year ? book.year + " • " : ""}${book.format || "Papier"}</div>
+            </div>
+            <button class="pill-btn" data-edit="${book.id}" title="Edytuj">✏️</button>
+          </div>
+          <div class="book-actions">
+            <button class="pill-btn ${book.status}" data-cycle="${book.id}">${statusLabels[book.status]}</button>
+            <button class="pill-btn ${book.lentTo ? "lent" : ""}" data-lend="${book.id}">
+              ${book.lentTo ? "🤝 U: " + book.lentTo : "🤝 Pożycz"}
+            </button>
+            <a class="pill-btn desc" href="${searchUrl}" target="_blank" rel="noopener">Opis 📖</a>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      section.appendChild(header);
+      section.appendChild(list);
+      container.appendChild(section);
+    }
+  }
+
+  function updateAuthorSelect() {
+    const select = document.getElementById("author-select");
+    const authors = [...new Set(books.map(b => b.author))].sort();
+    const prev = currentAuthor;
+    select.innerHTML = `<option value="ALL">Wszyscy autorzy (${books.length})</option>`;
+    authors.forEach(a => {
+      const count = books.filter(b => b.author === a).length;
+      const opt = document.createElement("option");
+      opt.value = a;
+      opt.textContent = `${a} (${count})`;
+      select.appendChild(opt);
+    });
+    select.value = authors.includes(prev) || prev === "ALL" ? prev : "ALL";
+  }
+
+  function updateDatalists() {
+    const authors = [...new Set(books.map(b => b.author))].sort();
+    document.getElementById("authors-datalist").innerHTML = authors.map(a => `<option value="${a}">`).join("");
+    const series = [...new Set(books.map(b => b.series))].sort();
+    document.getElementById("series-datalist").innerHTML = series.map(s => `<option value="${s}">`).join("");
+  }
+
+  document.getElementById("books-container").addEventListener("click", (e) => {
+    const cycleId = e.target.closest("[data-cycle]")?.dataset.cycle;
+    if (cycleId) {
+      const book = books.find(b => b.id === cycleId);
+      const order = ["unread", "read", "buy"];
+      book.status = order[(order.indexOf(book.status) + 1) % order.length];
+      saveData();
+      return;
+    }
+
+    const lendId = e.target.closest("[data-lend]")?.dataset.lend;
+    if (lendId) {
+      const book = books.find(b => b.id === lendId);
+      const who = prompt("Komu pożyczasz tę książkę? (Zostaw puste, aby oznaczyć jako oddaną):", book.lentTo || "");
+      if (who !== null) {
+        book.lentTo = who.trim();
+        saveData();
+      }
+      return;
+    }
+
+    const editId = e.target.closest("[data-edit]")?.dataset.edit;
+    if (editId) {
+      openModal(books.find(b => b.id === editId));
+    }
+  });
+
+  document.getElementById("author-select").addEventListener("change", (e) => {
+    currentAuthor = e.target.value;
+    render();
+  });
+
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    render();
+  });
+
+  document.getElementById("filter-bar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+
+  const modal = document.getElementById("book-modal");
+  function openModal(book = null) {
+    document.getElementById("modal-title").textContent = book ? "Edytuj książkę" : "Dodaj nową książkę";
+    document.getElementById("edit-id").value = book ? book.id : "";
+    document.getElementById("field-author").value = book ? book.author : (currentAuthor !== "ALL" ? currentAuthor : "");
+    document.getElementById("field-series").value = book ? book.series : "";
+    document.getElementById("field-title").value = book ? book.title : "";
+    document.getElementById("field-year").value = book ? (book.year || "") : "";
+    document.getElementById("field-status").value = book ? book.status : "unread";
+    document.getElementById("field-format").value = book ? (book.format || "Papier") : "Papier";
+    document.getElementById("field-lent").value = book ? (book.lentTo || "") : "";
+    document.getElementById("delete-book").style.display = book ? "block" : "none";
+    modal.classList.add("open");
+  }
+
+  document.getElementById("open-add-modal").onclick = () => openModal();
+  document.getElementById("close-modal").onclick = () => modal.classList.remove("open");
+
+  document.getElementById("save-book").onclick = () => {
+    const id = document.getElementById("edit-id").value;
+    const author = document.getElementById("field-author").value.trim();
+    const series = document.getElementById("field-series").value.trim() || "Samodzielne";
+    const title = document.getElementById("field-title").value.trim();
+    const year = parseInt(document.getElementById("field-year").value) || null;
+    const status = document.getElementById("field-status").value;
+    const format = document.getElementById("field-format").value;
+    const lentTo = document.getElementById("field-lent").value.trim();
+
+    if (!author || !title) {
+      alert("Podaj przynajmniej autora i tytuł książki!");
+      return;
+    }
+
+    if (id) {
+      const idx = books.findIndex(b => b.id === id);
+      if (idx !== -1) books[idx] = { ...books[idx], author, series, title, year, status, format, lentTo };
+    } else {
+      books.push({ id: "book-" + Date.now(), author, series, title, year, status, format, lentTo });
+    }
+
+    modal.classList.remove("open");
+    saveData();
+  };
+
+  document.getElementById("delete-book").onclick = () => {
+    const id = document.getElementById("edit-id").value;
+    if (id && confirm("Na pewno usunąć tę książkę z listy?")) {
+      books = books.filter(b => b.id !== id);
+      modal.classList.remove("open");
+      saveData();
+    }
+  };
+
+  render();
+</script>
+</body>
+</html>
